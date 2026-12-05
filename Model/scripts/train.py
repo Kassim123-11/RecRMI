@@ -49,8 +49,12 @@ def main():
     train_loader = make_loader(config, "train", True)
     validation_loader = make_loader(config, "validation", False)
     directory = Path(config["training"]["checkpoint_dir"]) / args.variant
+    print(
+        f"{args.variant}: {len(train_loader)} training / {len(validation_loader)} validation slices on {device}",
+        flush=True,
+    )
     for epoch in range(start_epoch, config["training"]["epochs"]):
-        train_loss = run_epoch(model, train_loader, device, optimizer)
+        train_loss = run_epoch(model, train_loader, device, optimizer, log_every=500, label=f"epoch {epoch:03d} train")
         validation_loss = run_epoch(model, validation_loader, device)
         if validation_loss < best:
             best = validation_loss
@@ -69,7 +73,7 @@ def main():
             history = previous + history
         write_csv(history_path, history)
         save_training_curve(directory / "history.png", history)
-        print(f"epoch={epoch:03d} train_l1={train_loss:.6f} validation_l1={validation_loss:.6f}")
+        print(f"epoch={epoch:03d} train_l1={train_loss:.6f} validation_l1={validation_loss:.6f}", flush=True)
 
 
 if __name__ == "__main__":

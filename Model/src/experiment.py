@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import random
+import time
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -41,8 +42,10 @@ def magnitude_l1(reconstruction: torch.Tensor, target: torch.Tensor) -> torch.Te
     return torch.nn.functional.l1_loss(magnitude, target)
 
 
-def run_epoch(model, loader, device, optimizer=None) -> float:
+def run_epoch(model, loader, device, optimizer=None, log_every=None, label="") -> float:
+    # log_every: print the running mean loss every N batches (None = silent).
     training = optimizer is not None
+    started = time.time()
     model.train(training)
     losses = []
     context = torch.enable_grad() if training else torch.no_grad()
@@ -59,6 +62,12 @@ def run_epoch(model, loader, device, optimizer=None) -> float:
                 loss.backward()
                 optimizer.step()
             losses.append(float(loss.detach().cpu()))
+            if log_every and len(losses) % log_every == 0:
+                print(
+                    f"  {label} {len(losses)}/{len(loader)} batches, mean L1 {np.mean(losses):.6f}, "
+                    f"{time.time() - started:.0f} s",
+                    flush=True,
+                )
     if not losses:
         raise ValueError("data loader is empty")
     return float(np.mean(losses))
