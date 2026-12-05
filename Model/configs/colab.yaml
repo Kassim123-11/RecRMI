@@ -1,0 +1,29 @@
+# Real fastMRI experiment on Google Colab (GPU). Same protocol as base.yaml;
+# only paths, device and data-loader workers differ.
+# Data is copied from Drive to the Colab VM's local disk (fast I/O);
+# checkpoints and evaluation results are written to Drive (survive session resets).
+seed: 42
+data:
+  root: /content/data/knee_singlecoil
+  split_dir: data/splits          # patient-level splits shipped with the code
+  acceleration: 4
+  center_fraction: 0.08
+  mask_seed: 42
+  crop_size: [320, 320]
+model:
+  cascades: 3
+  channels: [2, 16, 32, 16, 2]
+  data_consistency: true
+training:
+  epochs: 30
+  batch_size: 1
+  learning_rate: 0.001
+  num_workers: 2
+  device: cuda
+  checkpoint_dir: /content/drive/MyDrive/IRM/outputs/checkpoints
+  selection_metric: validation_l1
+evaluation:
+  output_dir: /content/drive/MyDrive/IRM/outputs/evaluation
+  data_range: reference_max
+  dataset_label: authorized NYU fastMRI knee single-coil (singlecoil_val, patient-level splits)
+  scientific_results: true

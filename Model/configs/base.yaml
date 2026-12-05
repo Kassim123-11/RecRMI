@@ -1,0 +1,26 @@
+seed: 42
+data:
+  root: data/fastmri/knee_singlecoil
+  split_dir: data/splits
+  acceleration: 4
+  center_fraction: 0.08
+  mask_seed: 42
+  crop_size: [320, 320]   # loss/metrics region (= reconstruction_esc); null = full grid
+model:
+  cascades: 3
+  channels: [2, 16, 32, 16, 2]
+  data_consistency: true
+training:
+  epochs: 30
+  batch_size: 1
+  learning_rate: 0.001
+  num_workers: 0
+  device: auto
+  checkpoint_dir: outputs/checkpoints
+  selection_metric: validation_l1
+evaluation:
+  output_dir: outputs/evaluation
+  data_range: reference_max
+  dataset_label: authorized NYU fastMRI knee single-coil
+  scientific_results: true
+

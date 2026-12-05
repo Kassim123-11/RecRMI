@@ -1,0 +1,25 @@
+seed: 42
+data:
+  root: data/synthetic_fastmri
+  split_dir: data/synthetic_splits
+  acceleration: 4
+  center_fraction: 0.125
+  mask_seed: 42
+  crop_size: null         # synthetic phantoms are only 32x32
+model:
+  cascades: 3
+  channels: [2, 16, 32, 16, 2]
+  data_consistency: true
+training:
+  epochs: 1
+  batch_size: 1
+  learning_rate: 0.001
+  num_workers: 0
+  device: cpu
+  checkpoint_dir: outputs/smoke/checkpoints
+  selection_metric: validation_l1
+evaluation:
+  output_dir: outputs/smoke/evaluation
+  data_range: reference_max
+  dataset_label: synthetic integration-test phantoms
+  scientific_results: false
