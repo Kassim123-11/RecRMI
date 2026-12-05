@@ -397,10 +397,13 @@ them with `--main-checkpoint` / `--ablation-checkpoint`.
 ### 7.5 Google Colab
 
 There is no CUDA GPU on the development laptop (a CPU epoch takes ~1h50), so the real training runs
-on Colab with `configs/colab.yaml`. Upload `Model.zip` (code + `data/splits/`) and the
-`singlecoil_val/` folder to `MyDrive/IRM/`, then run `notebooks/sujet_2_colab.ipynb` top to bottom.
-It copies the data to the VM's local disk, trains both variants with automatic resume, and
-writes checkpoints and the evaluation to `MyDrive/IRM/outputs/`.
+on Colab with `configs/colab.yaml`. Put the `.h5` volumes in `MyDrive/IRM/singlecoil_val/` (all of
+them, or as many as Drive storage allows), open `notebooks/sujet_2_colab.ipynb` in Colab
+(https://colab.research.google.com/github/Kassim123-11/RecRMI/blob/main/Model/notebooks/sujet_2_colab.ipynb)
+and run it top to bottom. It clones this repository, copies the data to the VM's local disk, skips
+incomplete uploads, creates patient-level splits from the volumes present and freezes them in
+`MyDrive/IRM/outputs/splits/`, trains both variants with automatic resume, and writes checkpoints and
+the evaluation to `MyDrive/IRM/outputs/`.
 
 ### 7.6 Smoke test (optional)
 

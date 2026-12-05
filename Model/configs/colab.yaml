@@ -5,7 +5,7 @@
 seed: 42
 data:
   root: /content/data/knee_singlecoil
-  split_dir: data/splits          # patient-level splits shipped with the code
+  split_dir: data/splits          # patient-level splits, created once by the notebook and frozen in Drive
   acceleration: 4
   center_fraction: 0.08
   mask_seed: 42
