@@ -15,7 +15,7 @@ model:
   channels: [2, 16, 32, 16, 2]
   data_consistency: true
 training:
-  epochs: 30
+  epochs: 32
   batch_size: 1
   learning_rate: 0.001
   num_workers: 2
