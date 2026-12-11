@@ -24,7 +24,9 @@ def _h5py():
 class FastMRISingleCoilDataset(Dataset):
     # Index all slices from a fixed list of fastMRI single-coil volumes.
 
-    def __init__(self, files: list[str | Path]):
+    def __init__(self, files: list[str | Path], slice_fraction: float | None = None):
+        # slice_fraction: keep only this central fraction of each volume's slices
+        # (edge slices are mostly noise); None keeps every slice.
         self.files = [Path(path) for path in files]
         if not self.files:
             raise ValueError("at least one HDF5 volume is required")
@@ -37,7 +39,13 @@ class FastMRISingleCoilDataset(Dataset):
                 shape = volume["kspace"].shape
                 if len(shape) != 3:
                     raise ValueError(f"{path} is not single-coil [slice,H,W]: {shape}")
-                self.examples.extend((path, index) for index in range(shape[0]))
+                count = shape[0]
+                first, last = 0, count
+                if slice_fraction is not None and 0 < slice_fraction < 1:
+                    keep = max(1, round(count * slice_fraction))
+                    first = (count - keep) // 2
+                    last = first + keep
+                self.examples.extend((path, index) for index in range(first, last))
 
     def __len__(self) -> int:
         return len(self.examples)

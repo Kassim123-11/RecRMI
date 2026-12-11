@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 import sys
+import time
 
 import torch
 from torch.utils.data import DataLoader
@@ -19,7 +20,7 @@ def make_loader(config, partition, shuffle):
     data = config["data"]
     files = read_manifest(Path(data["split_dir"]) / f"{partition}.txt", data["root"])
     dataset = ReconstructionDataset(
-        FastMRISingleCoilDataset(files),
+        FastMRISingleCoilDataset(files, data.get("train_slice_fraction")),
         data["acceleration"], data["center_fraction"], data["mask_seed"],
         crop_size=data.get("crop_size"),
     )
@@ -34,7 +35,9 @@ def main():
     parser.add_argument("--config", default="configs/base.yaml")
     parser.add_argument("--variant", choices=("main", "ablation"), default="main")
     parser.add_argument("--resume")
+    parser.add_argument("--max-hours", type=float, help="stop after the epoch that would overrun this time budget")
     args = parser.parse_args()
+    started = time.time()
     config = load_config(args.config)
     seed_everything(config["seed"])
     device = resolve_device(config["training"]["device"])
@@ -74,6 +77,12 @@ def main():
         write_csv(history_path, history)
         save_training_curve(directory / "history.png", history)
         print(f"epoch={epoch:03d} train_l1={train_loss:.6f} validation_l1={validation_loss:.6f}", flush=True)
+        if args.max_hours:
+            elapsed = time.time() - started
+            per_epoch = elapsed / (epoch - start_epoch + 1)
+            if elapsed + per_epoch > args.max_hours * 3600 and epoch + 1 < config["training"]["epochs"]:
+                print(f"time budget of {args.max_hours} h reached after epoch {epoch}; stopping", flush=True)
+                break
 
 
 if __name__ == "__main__":
